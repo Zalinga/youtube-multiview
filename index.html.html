@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Multiview Portal</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #0f0f0f; color: #fff; padding: 20px; }
+        .header { max-width: 1200px; margin: 0 auto 20px; }
+        h1 { font-size: 1.5rem; margin-bottom: 15px; }
+        .input-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        input {
+            flex: 1; min-width: 250px; padding: 10px 15px; border-radius: 8px;
+            border: 1px solid #333; background: #1f1f1f; color: #fff; font-size: 1rem;
+        }
+        button {
+            padding: 10px 20px; border-radius: 8px; border: none; background: #ff0000;
+            color: #fff; font-weight: 600; cursor: pointer; font-size: 1rem;
+        }
+        button:hover { background: #cc0000; }
+        .grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;
+            max-width: 1200px; margin: 0 auto;
+        }
+        .player-wrapper {
+            position: relative; padding-bottom: 56.25%; /* 16:9 */
+            background: #000; border-radius: 8px; overflow: hidden;
+        }
+        .player-wrapper iframe, .player-wrapper > div {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        }
+        .placeholder {
+            display: flex; align-items: center; justify-content: center;
+            color: #666; font-size: 0.9rem; background: #1a1a1a;
+        }
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎬 YouTube Multiview Portal</h1>
+        <div class="input-group">
+            <input type="text" id="videoInput" placeholder="Paste YouTube link (e.g., https://www.youtube.com/watch?v=...)" />
+            <button onclick="addVideo()">Add Video</button>
+            <button onclick="clearAll()" style="background:#333;">Clear All</button>
+        </div>
+    </div>
+
+    <div class="grid" id="grid">
+        <!-- Player slots will be generated here -->
+    </div>
+
+    <script>
+        // Store player instances
+        let players = [];
+        let playerCount = 0;
+        const MAX_PLAYERS = 4; // 2x2 grid
+
+        // 1. Load YouTube IFrame API
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        // This function is called automatically after the API loads
+        function onYouTubeIframeAPIReady() {
+            console.log("YouTube API Ready");
+            // Initialize empty grid slots
+            renderGrid();
+        }
+
+        // Render the grid (4 slots)
+        function renderGrid() {
+            const grid = document.getElementById('grid');
+            if (grid.children.length > 0) return; // Already rendered
+            
+            for (let i = 0; i < MAX_PLAYERS; i++) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'player-wrapper';
+                wrapper.id = `slot-${i}`;
+                wrapper.innerHTML = `<div class="placeholder">Slot ${i + 1} (Empty)</div>`;
+                grid.appendChild(wrapper);
+            }
+        }
+
+        // Extract video ID from various YouTube URL formats
+        function extractVideoId(url) {
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+                /^([a-zA-Z0-9_-]{11})$/ // Just the ID
+            ];
+            for (const pattern of patterns) {
+                const match = url.match(pattern);
+                if (match) return match[1];
+            }
+            return null;
+        }
+
+        // Add video
+        function addVideo() {
+            const input = document.getElementById('videoInput');
+            const url = input.value.trim();
+            if (!url) return;
+
+            const videoId = extractVideoId(url);
+            if (!videoId) {
+                alert('Could not extract video ID. Please check the link.');
+                return;
+            }
+
+            // Find the first empty slot
+            let targetSlot = -1;
+            for (let i = 0; i < MAX_PLAYERS; i++) {
+                const slot = document.getElementById(`slot-${i}`);
+                if (slot && slot.querySelector('.placeholder')) {
+                    targetSlot = i;
+                    break;
+                }
+            }
+
+            if (targetSlot === -1) {
+                alert('All slots are full. Clear one first.');
+                return;
+            }
+
+            // Create player in that slot
+            createPlayer(targetSlot, videoId);
+            input.value = '';
+        }
+
+        // Create YouTube player
+        function createPlayer(slotIndex, videoId) {
+            const slot = document.getElementById(`slot-${slotIndex}`);
+            
+            // Clear placeholder and create a div for the player
+            slot.innerHTML = `<div id="player-${slotIndex}"></div>`;
+            const container = document.getElementById(`player-${slotIndex}`);
+
+            // Destroy old instance if it exists (to avoid memory leaks)
+            if (players[slotIndex]) {
+                try { players[slotIndex].destroy(); } catch(e) {}
+            }
+
+            // Create new player
+            players[slotIndex] = new YT.Player(container, {
+                height: '100%',
+                width: '100%',
+                videoId: videoId,
+                playerVars: {
+                    'playsinline': 1,
+                    'rel': 0,
+                    'modestbranding': 1
+                },
+                events: {
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        // Mutually exclude playback: pause other players when one starts playing
+        function onPlayerStateChange(event) {
+            if (event.data === YT.PlayerState.PLAYING) {
+                // Pause all other players
+                players.forEach((player, index) => {
+                    if (player && player !== event.target) {
+                        try { player.pauseVideo(); } catch(e) {}
+                    }
+                });
+            }
+        }
+
+        // Clear all
+        function clearAll() {
+            players.forEach((player, index) => {
+                if (player) {
+                    try { player.destroy(); } catch(e) {}
+                    players[index] = null;
+                }
+                const slot = document.getElementById(`slot-${index}`);
+                if (slot) {
+                    slot.innerHTML = `<div class="placeholder">Slot ${index + 1} (Empty)</div>`;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
