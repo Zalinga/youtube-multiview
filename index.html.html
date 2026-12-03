@@ -11,7 +11,6 @@
     --stroke: rgba(120, 200, 255, 0.18);
     --neon: #00e5ff;
     --neon2: #a855f7;
-    --neon3: #22d3ee;
     --text: #e6f1ff;
     --muted: #7c8aa5;
     --danger: #ff4d6d;
@@ -20,49 +19,31 @@
   html, body { height: 100%; }
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    color: var(--text);
-    background: var(--bg);
-    min-height: 100vh;
-    overflow-x: hidden;
-    position: relative;
+    color: var(--text); background: var(--bg); min-height: 100vh;
+    overflow-x: hidden; position: relative;
   }
-  /* Animated futuristic background */
   body::before {
-    content: '';
-    position: fixed;
-    inset: -20%;
+    content: ''; position: fixed; inset: -20%;
     background:
       radial-gradient(60% 50% at 15% 20%, rgba(0,229,255,0.18), transparent 60%),
       radial-gradient(50% 50% at 85% 15%, rgba(168,85,247,0.20), transparent 60%),
       radial-gradient(60% 60% at 50% 100%, rgba(34,211,238,0.14), transparent 60%);
-    filter: blur(40px);
-    animation: drift 18s ease-in-out infinite alternate;
-    z-index: -2;
+    filter: blur(40px); animation: drift 18s ease-in-out infinite alternate; z-index: -2;
   }
   body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
+    content: ''; position: fixed; inset: 0;
     background-image:
       linear-gradient(rgba(120,200,255,0.05) 1px, transparent 1px),
       linear-gradient(90deg, rgba(120,200,255,0.05) 1px, transparent 1px);
     background-size: 48px 48px;
     mask-image: radial-gradient(circle at 50% 40%, black 0%, transparent 75%);
-    z-index: -1;
-    pointer-events: none;
+    z-index: -1; pointer-events: none;
   }
-  @keyframes drift {
-    0% { transform: translate(0,0) scale(1); }
-    100% { transform: translate(-3%, 2%) scale(1.05); }
-  }
+  @keyframes drift { 0%{transform:translate(0,0) scale(1);} 100%{transform:translate(-3%,2%) scale(1.05);} }
 
   .app { max-width: 1400px; margin: 0 auto; padding: 22px 20px 40px; }
 
-  /* Header */
-  header {
-    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
-    justify-content: space-between; margin-bottom: 18px;
-  }
+  header { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
   .brand { display: flex; align-items: center; gap: 12px; }
   .logo {
     width: 38px; height: 38px; border-radius: 10px;
@@ -78,140 +59,117 @@
   }
   .brand span { color: var(--muted); font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; }
 
-  /* Glass panel */
   .panel {
-    background: var(--panel);
-    border: 1px solid var(--stroke);
-    border-radius: 16px;
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    background: var(--panel); border: 1px solid var(--stroke); border-radius: 16px;
+    backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
     box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.03);
     padding: 14px;
   }
 
-  /* Input row */
   .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
   .input-wrap { position: relative; flex: 1; min-width: 260px; }
   .input-wrap input {
-    width: 100%;
-    padding: 12px 16px 12px 42px;
-    border-radius: 12px;
-    border: 1px solid var(--stroke);
-    background: rgba(8, 12, 22, 0.7);
-    color: var(--text);
-    font-size: 0.95rem;
-    outline: none;
-    transition: border-color .2s, box-shadow .2s;
+    width: 100%; padding: 12px 16px 12px 42px; border-radius: 12px;
+    border: 1px solid var(--stroke); background: rgba(8, 12, 22, 0.7);
+    color: var(--text); font-size: 0.95rem; outline: none; transition: border-color .2s, box-shadow .2s;
   }
-  .input-wrap input:focus {
-    border-color: var(--neon);
-    box-shadow: 0 0 0 3px rgba(0,229,255,0.15), 0 0 18px rgba(0,229,255,0.25);
-  }
-  .input-wrap::before {
-    content: '🔗'; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-    opacity: 0.6; font-size: 0.9rem; pointer-events: none;
-  }
+  .input-wrap input:focus { border-color: var(--neon); box-shadow: 0 0 0 3px rgba(0,229,255,0.15), 0 0 18px rgba(0,229,255,0.25); }
+  .input-wrap::before { content: '🔗'; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: 0.6; font-size: 0.9rem; pointer-events: none; }
 
   .btn {
     padding: 11px 18px; border-radius: 12px; border: 1px solid var(--stroke);
     background: rgba(255,255,255,0.04); color: var(--text);
-    font-weight: 600; font-size: 0.9rem; cursor: pointer;
-    transition: all .2s ease; white-space: nowrap;
+    font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all .2s ease; white-space: nowrap;
   }
   .btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(120,200,255,0.4); }
-  .btn.primary {
-    background: linear-gradient(135deg, var(--neon), var(--neon2));
-    color: #001018; border: none;
-    box-shadow: 0 0 20px rgba(0,229,255,0.35);
-  }
+  .btn.primary { background: linear-gradient(135deg, var(--neon), var(--neon2)); color: #001018; border: none; box-shadow: 0 0 20px rgba(0,229,255,0.35); }
   .btn.primary:hover { box-shadow: 0 0 28px rgba(0,229,255,0.6); transform: translateY(-1px); }
   .btn.danger { color: var(--danger); border-color: rgba(255,77,109,0.35); }
   .btn.danger:hover { background: rgba(255,77,109,0.12); }
-  .btn.ghost { background: transparent; }
 
-  /* Toggles */
   .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
   .switch {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 8px 12px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
     border: 1px solid var(--stroke); background: rgba(255,255,255,0.03);
-    font-size: 0.8rem; color: var(--muted); cursor: pointer; user-select: none;
-    transition: all .2s;
+    font-size: 0.8rem; color: var(--muted); cursor: pointer; user-select: none; transition: all .2s;
   }
   .switch input { display: none; }
-  .switch .dot {
-    width: 30px; height: 16px; border-radius: 999px; background: rgba(255,255,255,0.12);
-    position: relative; transition: background .2s;
-  }
-  .switch .dot::after {
-    content: ''; position: absolute; top: 2px; left: 2px;
-    width: 12px; height: 12px; border-radius: 50%; background: #fff;
-    transition: transform .2s, background .2s;
-  }
+  .switch .dot { width: 30px; height: 16px; border-radius: 999px; background: rgba(255,255,255,0.12); position: relative; transition: background .2s; }
+  .switch .dot::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .2s, background .2s; }
   .switch input:checked + .dot { background: linear-gradient(90deg, var(--neon), var(--neon2)); }
   .switch input:checked + .dot::after { transform: translateX(14px); }
   .switch input:checked ~ .label { color: var(--text); }
   .switch.active { border-color: rgba(0,229,255,0.5); box-shadow: 0 0 12px rgba(0,229,255,0.2); }
 
-  /* Status */
   #status { min-height: 1.1em; font-size: 0.85rem; margin: 6px 2px 12px; color: var(--muted); }
   #status.error { color: var(--danger); }
   #status.success { color: #4ade80; }
 
-  /* Grid */
-  .grid {
-    display: grid;
-    gap: 12px;
-    transition: grid-template-columns .3s ease;
-  }
+  .grid { display: grid; gap: 12px; transition: grid-template-columns .3s ease; }
   .grid.layout-1 { grid-template-columns: 1fr; max-width: 900px; margin: 0 auto; }
   .grid.layout-2 { grid-template-columns: repeat(2, 1fr); }
   .grid.layout-3 { grid-template-columns: repeat(3, 1fr); }
 
+  /* ---- Slot with proper stacking ---- */
   .slot {
-    position: relative; aspect-ratio: 16 / 9;
-    border-radius: 14px; overflow: hidden;
-    background: rgba(8, 12, 22, 0.85);
-    border: 1px solid var(--stroke);
+    position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+    background: rgba(8, 12, 22, 0.85); border: 1px solid var(--stroke);
     box-shadow: 0 8px 26px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.02);
-    transition: box-shadow .25s, transform .25s;
+    transition: box-shadow .25s;
+    isolation: isolate; /* create stacking context */
   }
   .slot:hover { box-shadow: 0 10px 34px rgba(0,229,255,0.18), 0 0 0 1px rgba(0,229,255,0.35); }
-  .slot iframe, .slot > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* Player container: sits at z-index 1, doesn't cover our UI */
+  .slot .player-wrap {
+    position: absolute; inset: 0; z-index: 1;
+  }
+  .slot .player-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
 
   .slot .placeholder {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 8px;
     color: var(--muted); font-size: 0.85rem; letter-spacing: 1px;
-    background:
-      radial-gradient(circle at 50% 50%, rgba(0,229,255,0.06), transparent 70%),
-      rgba(8,12,22,0.6);
+    background: radial-gradient(circle at 50% 50%, rgba(0,229,255,0.06), transparent 70%), rgba(8,12,22,0.6);
+    z-index: 1;
   }
-  .slot .placeholder .num {
-    font-size: 1.6rem; font-weight: 800; color: rgba(120,200,255,0.35);
-    text-shadow: 0 0 14px rgba(0,229,255,0.3);
-  }
+  .slot .placeholder .num { font-size: 1.6rem; font-weight: 800; color: rgba(120,200,255,0.35); text-shadow: 0 0 14px rgba(0,229,255,0.3); }
   .slot .placeholder .hint { font-size: 0.7rem; opacity: 0.7; }
 
+  /* ---- Transparent click-shield over iframe's top-right (blocks YouTube's own close/share) ---- */
+  .slot .iframe-shield {
+    position: absolute; top: 0; right: 0; width: 90px; height: 56px;
+    z-index: 2; /* below remove button (z=3), above iframe (z=1) */
+    background: transparent; cursor: default;
+    display: none;
+  }
+  .slot.has-video .iframe-shield { display: block; }
+  /* Also shield the top-left (YouTube title link) */
+  .slot .iframe-shield.tl {
+    right: auto; left: 0; width: 60%; height: 56px;
+  }
+
+  /* ---- Our remove button: highest z-index, clickable ---- */
   .slot .remove {
-    position: absolute; top: 8px; right: 8px; z-index: 5;
-    width: 28px; height: 28px; border-radius: 50%;
-    background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.15);
-    color: #fff; font-size: 14px; cursor: pointer; display: none;
-    align-items: center; justify-content: center; backdrop-filter: blur(6px);
+    position: absolute; top: 8px; right: 8px; z-index: 3;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(0,0,0,0.75); border: 1px solid rgba(255,255,255,0.25);
+    color: #fff; font-size: 15px; cursor: pointer;
+    display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(6px); transition: all .15s;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.6);
   }
   .slot.has-video .remove { display: flex; }
-  .slot .remove:hover { background: var(--danger); border-color: var(--danger); }
+  .slot .remove:hover { background: var(--danger); border-color: var(--danger); transform: scale(1.1); }
 
   .slot .badge {
-    position: absolute; top: 8px; left: 8px; z-index: 5;
+    position: absolute; top: 8px; left: 8px; z-index: 3;
     padding: 3px 8px; border-radius: 999px; font-size: 0.65rem;
-    background: rgba(0,0,0,0.55); border: 1px solid rgba(0,229,255,0.4);
+    background: rgba(0,0,0,0.65); border: 1px solid rgba(0,229,255,0.4);
     color: var(--neon); letter-spacing: 1px; display: none; backdrop-filter: blur(6px);
   }
   .slot.has-video .badge { display: block; }
 
-  /* Layout selector */
   .layout-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .layout-btn {
     width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--stroke);
@@ -221,8 +179,7 @@
   .layout-btn:hover { border-color: rgba(0,229,255,0.5); color: var(--text); }
   .layout-btn.active {
     background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(168,85,247,0.2));
-    border-color: var(--neon); color: var(--text);
-    box-shadow: 0 0 16px rgba(0,229,255,0.3);
+    border-color: var(--neon); color: var(--text); box-shadow: 0 0 16px rgba(0,229,255,0.3);
   }
   .layout-btn svg { width: 18px; height: 18px; }
 
@@ -280,12 +237,11 @@
         </svg>
       </button>
       <div style="margin-left:auto; display:flex; align-items:center; gap:6px; color:var(--muted); font-size:0.8rem;">
-        <span id="countLabel">0 / 9 screens</span>
+        <span id="countLabel">0 / 1 screens</span>
       </div>
     </div>
 
     <div id="status"></div>
-
     <div class="grid layout-1" id="grid"></div>
   </div>
 </div>
@@ -293,22 +249,18 @@
 <script>
   /* ============ CONFIG ============ */
   const MAX_SLOTS = 9;
-  let currentLayout = 1;          // 1, 2, or 3
-  let activeLayoutSlots = 1;      // how many slots visible
-  const players = [];             // player instances by slot index
-  const videoIds = [];            // video id by slot index
-  const repeatTimers = {};        // fallback timers for auto-repeat
+  let currentLayout = 1;
+  let activeLayoutSlots = 1;
+  const players = [];
+  const videoIds = [];
+  const repeatTimers = {};
+  let isClearing = false; // guard so onStateChange ENDED doesn't re-trigger during removal
 
-  /* ============ VIDEO ID EXTRACTION ============ */
+  /* ============ ID EXTRACTION ============ */
   function extractVideoId(raw) {
     if (!raw) return null;
-    let url = String(raw)
-      .replace(/[\u200B-\u200D\uFEFF]/g, '')
-      .replace(/^["'\s]+|["'\s]+$/g, '')
-      .trim();
-
+    let url = String(raw).replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/^["'\s]+|["'\s]+$/g, '').trim();
     if (/^[A-Za-z0-9_-]{11}$/.test(url)) return url;
-
     try {
       const withProto = /^https?:\/\//i.test(url) ? url : 'https://' + url;
       const u = new URL(withProto);
@@ -325,22 +277,17 @@
         const m = u.pathname.match(/\/(embed|v|shorts|live)\/([A-Za-z0-9_-]{11})/);
         if (m) return m[2];
       }
-    } catch (e) { /* ignore */ }
-
+    } catch (e) {}
     const patterns = [
       /(?:youtube\.com\/watch\?[^#]*?\bv=)([A-Za-z0-9_-]{11})/i,
       /(?:youtu\.be\/)([A-Za-z0-9_-]{11})/i,
       /(?:youtube\.com\/(?:embed|v|shorts|live)\/)([A-Za-z0-9_-]{11})/i,
       /[?&]v=([A-Za-z0-9_-]{11})/i
     ];
-    for (const p of patterns) {
-      const m = url.match(p);
-      if (m) return m[1];
-    }
+    for (const p of patterns) { const m = url.match(p); if (m) return m[1]; }
     return null;
   }
 
-  /* ============ STATUS ============ */
   function setStatus(msg, type) {
     const el = document.getElementById('status');
     el.textContent = msg || '';
@@ -352,48 +299,56 @@
   tag.src = "https://www.youtube.com/iframe_api";
   document.head.appendChild(tag);
 
-  function onYouTubeIframeAPIReady() {
-    renderGrid();
-  }
+  function onYouTubeIframeAPIReady() { renderGrid(); }
 
-  /* ============ GRID RENDER ============ */
+  /* ============ GRID ============ */
   function renderGrid() {
     const grid = document.getElementById('grid');
     grid.innerHTML = '';
-    // Always render MAX_SLOTS but hide the ones not in current layout
     for (let i = 0; i < MAX_SLOTS; i++) {
       const slot = document.createElement('div');
       slot.className = 'slot';
       slot.id = `slot-${i}`;
       slot.dataset.index = i;
-      slot.innerHTML = `
-        <div class="placeholder">
-          <div class="num">${String(i + 1).padStart(2, '0')}</div>
-          <div class="hint">EMPTY SLOT</div>
-        </div>
-        <button class="remove" title="Remove video" onclick="removeSlot(${i})">✕</button>
-        <div class="badge">LIVE</div>
-      `;
+      slot.innerHTML = slotEmptyHTML(i);
       grid.appendChild(slot);
     }
     applyLayout(currentLayout);
     updateCount();
   }
 
+  function slotEmptyHTML(i) {
+    return `
+      <div class="placeholder">
+        <div class="num">${String(i + 1).padStart(2, '0')}</div>
+        <div class="hint">EMPTY SLOT</div>
+      </div>
+      <div class="iframe-shield tl"></div>
+      <div class="iframe-shield"></div>
+      <button class="remove" title="Remove video" onclick="event.stopPropagation(); removeSlot(${i})">✕</button>
+      <div class="badge">LIVE</div>
+    `;
+  }
+
+  function slotFilledHTML(i) {
+    return `
+      <div class="player-wrap" id="player-wrap-${i}"></div>
+      <div class="iframe-shield tl"></div>
+      <div class="iframe-shield"></div>
+      <button class="remove" title="Remove video" onclick="event.stopPropagation(); removeSlot(${i})">✕</button>
+      <div class="badge">LIVE</div>
+    `;
+  }
+
   function applyLayout(n) {
     currentLayout = n;
-    // map layout -> visible slot count
     activeLayoutSlots = n === 1 ? 1 : n === 2 ? 4 : 9;
-
     const grid = document.getElementById('grid');
     grid.classList.remove('layout-1', 'layout-2', 'layout-3');
     grid.classList.add(`layout-${n}`);
-
     document.querySelectorAll('.layout-btn').forEach(btn => {
       btn.classList.toggle('active', Number(btn.dataset.layout) === n);
     });
-
-    // Hide extra slots but keep them in DOM (so players keep state)
     for (let i = 0; i < MAX_SLOTS; i++) {
       const slot = document.getElementById(`slot-${i}`);
       if (!slot) continue;
@@ -401,7 +356,6 @@
         slot.style.display = '';
       } else {
         slot.style.display = 'none';
-        // Pause hidden players
         const p = players[i];
         if (p && p.pauseVideo) { try { p.pauseVideo(); } catch(e){} }
       }
@@ -411,34 +365,20 @@
 
   function updateCount() {
     const count = videoIds.filter(Boolean).length;
-    document.getElementById('countLabel').textContent =
-      `${count} / ${activeLayoutSlots} screens`;
+    document.getElementById('countLabel').textContent = `${count} / ${activeLayoutSlots} screens`;
   }
 
   /* ============ ADD / REMOVE ============ */
   function addVideo() {
     const input = document.getElementById('videoInput');
     const raw = input.value;
-    if (!raw || !raw.trim()) {
-      setStatus('Please paste a YouTube link first.', 'error');
-      return;
-    }
-
+    if (!raw || !raw.trim()) { setStatus('Please paste a YouTube link first.', 'error'); return; }
     const id = extractVideoId(raw);
-    if (!id) {
-      setStatus('Could not extract video ID from: ' + JSON.stringify(raw.trim()), 'error');
-      return;
-    }
+    if (!id) { setStatus('Could not extract video ID from: ' + JSON.stringify(raw.trim()), 'error'); return; }
 
-    // Find first empty visible slot
     let target = -1;
-    for (let i = 0; i < activeLayoutSlots; i++) {
-      if (!videoIds[i]) { target = i; break; }
-    }
-    if (target === -1) {
-      setStatus('All visible slots are full. Change layout or remove one.', 'error');
-      return;
-    }
+    for (let i = 0; i < activeLayoutSlots; i++) { if (!videoIds[i]) { target = i; break; } }
+    if (target === -1) { setStatus('All visible slots are full. Change layout or remove one.', 'error'); return; }
 
     videoIds[target] = id;
     createPlayer(target, id);
@@ -448,57 +388,58 @@
   }
 
   function removeSlot(i) {
-    // Destroy player
+    isClearing = true;
+
+    // 1. Destroy player first (prevents ENDED handler from firing play again)
     if (players[i]) {
       try { players[i].destroy(); } catch (e) {}
       players[i] = null;
     }
+    // 2. Clear fallback timer
     if (repeatTimers[i]) { clearInterval(repeatTimers[i]); delete repeatTimers[i]; }
+    // 3. Clear video id
     videoIds[i] = null;
 
+    // 4. Reset slot DOM cleanly
     const slot = document.getElementById(`slot-${i}`);
-    slot.classList.remove('has-video');
-    slot.innerHTML = `
-      <div class="placeholder">
-        <div class="num">${String(i + 1).padStart(2, '0')}</div>
-        <div class="hint">EMPTY SLOT</div>
-      </div>
-      <button class="remove" title="Remove video" onclick="removeSlot(${i})">✕</button>
-      <div class="badge">LIVE</div>
-    `;
+    if (slot) {
+      slot.classList.remove('has-video');
+      slot.innerHTML = slotEmptyHTML(i);
+    }
+
+    // 5. Reset guard asynchronously (after any pending ENDED event settles)
+    setTimeout(() => { isClearing = false; }, 200);
+
     updateCount();
-    setStatus('Removed slot ' + (i + 1), '');
+    setStatus('Removed slot ' + (i + 1), 'success');
   }
 
   function clearAll() {
+    isClearing = true;
     for (let i = 0; i < MAX_SLOTS; i++) {
       if (players[i]) { try { players[i].destroy(); } catch (e) {} players[i] = null; }
       if (repeatTimers[i]) { clearInterval(repeatTimers[i]); delete repeatTimers[i]; }
       videoIds[i] = null;
     }
     renderGrid();
-    setStatus('All screens cleared.', '');
+    isClearing = false;
+    setStatus('All screens cleared.', 'success');
   }
 
-  /* ============ PLAYER CREATION ============ */
+  /* ============ PLAYER ============ */
   function createPlayer(slotIndex, videoId) {
     const slot = document.getElementById(`slot-${slotIndex}`);
     slot.classList.add('has-video');
-
-    // Keep placeholder's remove button & badge, put player inside
-    slot.innerHTML = `
-      <div id="player-${slotIndex}"></div>
-      <button class="remove" title="Remove video" onclick="removeSlot(${slotIndex})">✕</button>
-      <div class="badge">LIVE</div>
-    `;
+    slot.innerHTML = slotFilledHTML(slotIndex);
 
     if (players[slotIndex]) {
       try { players[slotIndex].destroy(); } catch (e) {}
+      players[slotIndex] = null;
     }
 
     const autoRepeat = document.getElementById('loopAll').checked;
 
-    players[slotIndex] = new YT.Player(`player-${slotIndex}`, {
+    players[slotIndex] = new YT.Player(`player-wrap-${slotIndex}`, {
       width: '100%',
       height: '100%',
       videoId: videoId,
@@ -506,8 +447,11 @@
         playsinline: 1,
         rel: 0,
         modestbranding: 1,
+        iv_load_policy: 3,
+        disablekb: 1,
+        fs: 0,
         loop: autoRepeat ? 1 : 0,
-        playlist: videoId // required for loop=1 to actually loop
+        playlist: videoId
       },
       events: {
         onReady: (e) => {
@@ -528,9 +472,10 @@
     });
   }
 
-  /* ============ STATE / REPEAT LOGIC ============ */
+  /* ============ STATE / REPEAT ============ */
   function handleStateChange(slotIndex, event) {
-    // Exclusive audio: when one plays, pause others (if enabled)
+    if (isClearing) return; // ignore events during removal
+
     if (event.data === YT.PlayerState.PLAYING) {
       if (document.getElementById('exclusive').checked) {
         for (let i = 0; i < MAX_SLOTS; i++) {
@@ -541,7 +486,6 @@
       }
     }
 
-    // Auto-repeat fallback (in case loop param doesn't work on some embeds)
     if (event.data === YT.PlayerState.ENDED) {
       if (document.getElementById('loopAll').checked) {
         try { event.target.seekTo(0); event.target.playVideo(); } catch (e) {}
@@ -549,28 +493,26 @@
     }
   }
 
-  // Fallback timer: some Shorts / live embeds ignore loop param
   function startRepeatFallback(slotIndex, videoId) {
     if (repeatTimers[slotIndex]) clearInterval(repeatTimers[slotIndex]);
     repeatTimers[slotIndex] = setInterval(() => {
+      if (isClearing) return;
       const p = players[slotIndex];
       if (!p || !p.getPlayerState) return;
-      const st = p.getPlayerState();
-      // 0 = ENDED
-      if (st === 0 && document.getElementById('loopAll').checked) {
+      if (p.getPlayerState() === 0 && document.getElementById('loopAll').checked) {
         try { p.seekTo(0); p.playVideo(); } catch (e) {}
       }
     }, 1500);
   }
 
-  /* ============ TOGGLE HANDLERS ============ */
+  /* ============ TOGGLES ============ */
   document.getElementById('loopAll').addEventListener('change', function() {
     document.getElementById('loopAllSwitch').classList.toggle('active', this.checked);
-    // Recreate players to apply loop param (YouTube requires it at init)
+    // Rebuild visible players to apply loop param
     for (let i = 0; i < MAX_SLOTS; i++) {
       if (videoIds[i]) {
         const id = videoIds[i];
-        if (players[i]) { try { players[i].destroy(); } catch(e){} }
+        if (players[i]) { try { players[i].destroy(); } catch(e){} players[i] = null; }
         createPlayer(i, id);
       }
     }
@@ -581,24 +523,12 @@
     document.getElementById('exclusiveSwitch').classList.toggle('active', this.checked);
   });
 
-  // Initialize switch visual state
-  document.getElementById('loopAllSwitch').classList.toggle('active',
-    document.getElementById('loopAll').checked);
+  document.getElementById('loopAllSwitch').classList.toggle('active', document.getElementById('loopAll').checked);
   document.getElementById('exclusiveSwitch').classList.add('active');
 
   /* ============ LAYOUT BUTTONS ============ */
   document.querySelectorAll('.layout-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const n = Number(btn.dataset.layout);
-      // If shrinking layout, warn about hidden players
-      if (n < currentLayout) {
-        const hiddenPlaying = [];
-        for (let i = activeLayoutSlots; i < (n === 1 ? 1 : n === 2 ? 4 : 9); i++) {
-          // no-op, handled below
-        }
-      }
-      applyLayout(n);
-    });
+    btn.addEventListener('click', () => applyLayout(Number(btn.dataset.layout)));
   });
 
   /* ============ ENTER KEY ============ */
