@@ -1,223 +1,610 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YouTube Multiview Portal</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: system-ui, -apple-system, sans-serif; background: #0f0f0f; color: #fff; padding: 20px; }
-        .header { max-width: 1200px; margin: 0 auto 20px; }
-        h1 { font-size: 1.5rem; margin-bottom: 15px; }
-        .input-group { display: flex; gap: 10px; flex-wrap: wrap; }
-        input {
-            flex: 1; min-width: 250px; padding: 10px 15px; border-radius: 8px;
-            border: 1px solid #333; background: #1f1f1f; color: #fff; font-size: 1rem;
-        }
-        button {
-            padding: 10px 20px; border-radius: 8px; border: none; background: #ff0000;
-            color: #fff; font-weight: 600; cursor: pointer; font-size: 1rem;
-        }
-        button:hover { background: #cc0000; }
-        #status {
-            max-width: 1200px; margin: 10px auto; font-size: 0.9rem; min-height: 1.2em;
-        }
-        #status.error { color: #ff6b6b; }
-        #status.success { color: #51cf66; }
-        .grid {
-            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;
-            max-width: 1200px; margin: 0 auto;
-        }
-        .player-wrapper {
-            position: relative; padding-bottom: 56.25%;
-            background: #000; border-radius: 8px; overflow: hidden;
-        }
-        .player-wrapper iframe, .player-wrapper > div {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-        }
-        .placeholder {
-            display: flex; align-items: center; justify-content: center;
-            color: #666; font-size: 0.9rem; background: #1a1a1a;
-        }
-        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Neon Multiview • YouTube Portal</title>
+<style>
+  :root {
+    --bg: #05060a;
+    --panel: rgba(20, 24, 40, 0.55);
+    --stroke: rgba(120, 200, 255, 0.18);
+    --neon: #00e5ff;
+    --neon2: #a855f7;
+    --neon3: #22d3ee;
+    --text: #e6f1ff;
+    --muted: #7c8aa5;
+    --danger: #ff4d6d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  /* Animated futuristic background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -20%;
+    background:
+      radial-gradient(60% 50% at 15% 20%, rgba(0,229,255,0.18), transparent 60%),
+      radial-gradient(50% 50% at 85% 15%, rgba(168,85,247,0.20), transparent 60%),
+      radial-gradient(60% 60% at 50% 100%, rgba(34,211,238,0.14), transparent 60%);
+    filter: blur(40px);
+    animation: drift 18s ease-in-out infinite alternate;
+    z-index: -2;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(120,200,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,200,255,0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(circle at 50% 40%, black 0%, transparent 75%);
+    z-index: -1;
+    pointer-events: none;
+  }
+  @keyframes drift {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(-3%, 2%) scale(1.05); }
+  }
+
+  .app { max-width: 1400px; margin: 0 auto; padding: 22px 20px 40px; }
+
+  /* Header */
+  header {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    justify-content: space-between; margin-bottom: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--neon), var(--neon2));
+    box-shadow: 0 0 22px rgba(0,229,255,0.55), inset 0 0 12px rgba(255,255,255,0.25);
+    display: grid; place-items: center; font-weight: 800; color: #001018;
+  }
+  .brand h1 {
+    font-size: 1.35rem; letter-spacing: 0.5px;
+    background: linear-gradient(90deg, var(--neon), var(--neon2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 24px rgba(0,229,255,0.25);
+  }
+  .brand span { color: var(--muted); font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; }
+
+  /* Glass panel */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--stroke);
+    border-radius: 16px;
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.03);
+    padding: 14px;
+  }
+
+  /* Input row */
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .input-wrap { position: relative; flex: 1; min-width: 260px; }
+  .input-wrap input {
+    width: 100%;
+    padding: 12px 16px 12px 42px;
+    border-radius: 12px;
+    border: 1px solid var(--stroke);
+    background: rgba(8, 12, 22, 0.7);
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .input-wrap input:focus {
+    border-color: var(--neon);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.15), 0 0 18px rgba(0,229,255,0.25);
+  }
+  .input-wrap::before {
+    content: '🔗'; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    opacity: 0.6; font-size: 0.9rem; pointer-events: none;
+  }
+
+  .btn {
+    padding: 11px 18px; border-radius: 12px; border: 1px solid var(--stroke);
+    background: rgba(255,255,255,0.04); color: var(--text);
+    font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    transition: all .2s ease; white-space: nowrap;
+  }
+  .btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(120,200,255,0.4); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--neon), var(--neon2));
+    color: #001018; border: none;
+    box-shadow: 0 0 20px rgba(0,229,255,0.35);
+  }
+  .btn.primary:hover { box-shadow: 0 0 28px rgba(0,229,255,0.6); transform: translateY(-1px); }
+  .btn.danger { color: var(--danger); border-color: rgba(255,77,109,0.35); }
+  .btn.danger:hover { background: rgba(255,77,109,0.12); }
+  .btn.ghost { background: transparent; }
+
+  /* Toggles */
+  .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .switch {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: 999px;
+    border: 1px solid var(--stroke); background: rgba(255,255,255,0.03);
+    font-size: 0.8rem; color: var(--muted); cursor: pointer; user-select: none;
+    transition: all .2s;
+  }
+  .switch input { display: none; }
+  .switch .dot {
+    width: 30px; height: 16px; border-radius: 999px; background: rgba(255,255,255,0.12);
+    position: relative; transition: background .2s;
+  }
+  .switch .dot::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 12px; height: 12px; border-radius: 50%; background: #fff;
+    transition: transform .2s, background .2s;
+  }
+  .switch input:checked + .dot { background: linear-gradient(90deg, var(--neon), var(--neon2)); }
+  .switch input:checked + .dot::after { transform: translateX(14px); }
+  .switch input:checked ~ .label { color: var(--text); }
+  .switch.active { border-color: rgba(0,229,255,0.5); box-shadow: 0 0 12px rgba(0,229,255,0.2); }
+
+  /* Status */
+  #status { min-height: 1.1em; font-size: 0.85rem; margin: 6px 2px 12px; color: var(--muted); }
+  #status.error { color: var(--danger); }
+  #status.success { color: #4ade80; }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    gap: 12px;
+    transition: grid-template-columns .3s ease;
+  }
+  .grid.layout-1 { grid-template-columns: 1fr; max-width: 900px; margin: 0 auto; }
+  .grid.layout-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid.layout-3 { grid-template-columns: repeat(3, 1fr); }
+
+  .slot {
+    position: relative; aspect-ratio: 16 / 9;
+    border-radius: 14px; overflow: hidden;
+    background: rgba(8, 12, 22, 0.85);
+    border: 1px solid var(--stroke);
+    box-shadow: 0 8px 26px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.02);
+    transition: box-shadow .25s, transform .25s;
+  }
+  .slot:hover { box-shadow: 0 10px 34px rgba(0,229,255,0.18), 0 0 0 1px rgba(0,229,255,0.35); }
+  .slot iframe, .slot > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  .slot .placeholder {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+    color: var(--muted); font-size: 0.85rem; letter-spacing: 1px;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(0,229,255,0.06), transparent 70%),
+      rgba(8,12,22,0.6);
+  }
+  .slot .placeholder .num {
+    font-size: 1.6rem; font-weight: 800; color: rgba(120,200,255,0.35);
+    text-shadow: 0 0 14px rgba(0,229,255,0.3);
+  }
+  .slot .placeholder .hint { font-size: 0.7rem; opacity: 0.7; }
+
+  .slot .remove {
+    position: absolute; top: 8px; right: 8px; z-index: 5;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.15);
+    color: #fff; font-size: 14px; cursor: pointer; display: none;
+    align-items: center; justify-content: center; backdrop-filter: blur(6px);
+  }
+  .slot.has-video .remove { display: flex; }
+  .slot .remove:hover { background: var(--danger); border-color: var(--danger); }
+
+  .slot .badge {
+    position: absolute; top: 8px; left: 8px; z-index: 5;
+    padding: 3px 8px; border-radius: 999px; font-size: 0.65rem;
+    background: rgba(0,0,0,0.55); border: 1px solid rgba(0,229,255,0.4);
+    color: var(--neon); letter-spacing: 1px; display: none; backdrop-filter: blur(6px);
+  }
+  .slot.has-video .badge { display: block; }
+
+  /* Layout selector */
+  .layout-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .layout-btn {
+    width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--stroke);
+    background: rgba(255,255,255,0.03); color: var(--muted); cursor: pointer;
+    display: grid; place-items: center; transition: all .2s;
+  }
+  .layout-btn:hover { border-color: rgba(0,229,255,0.5); color: var(--text); }
+  .layout-btn.active {
+    background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(168,85,247,0.2));
+    border-color: var(--neon); color: var(--text);
+    box-shadow: 0 0 16px rgba(0,229,255,0.3);
+  }
+  .layout-btn svg { width: 18px; height: 18px; }
+
+  @media (max-width: 900px) {
+    .grid.layout-2, .grid.layout-3 { grid-template-columns: 1fr; }
+    .toggles { margin-left: 0; width: 100%; }
+  }
+</style>
 </head>
 <body>
-    <div class="header">
-        <h1>🎬 YouTube Multiview Portal</h1>
-        <div class="input-group">
-            <input type="text" id="videoInput" placeholder="Paste any YouTube link or 11-char video ID" />
-            <button onclick="addVideo()">Add Video</button>
-            <button onclick="clearAll()" style="background:#333;">Clear All</button>
-        </div>
-        <div id="status"></div>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">▶</div>
+      <div>
+        <h1>Neon Multiview</h1>
+        <span>YouTube Portal</span>
+      </div>
+    </div>
+    <div class="toggles">
+      <label class="switch" id="loopAllSwitch">
+        <input type="checkbox" id="loopAll" />
+        <span class="dot"></span>
+        <span class="label">Auto-Repeat All</span>
+      </label>
+      <label class="switch" id="exclusiveSwitch">
+        <input type="checkbox" id="exclusive" checked />
+        <span class="dot"></span>
+        <span class="label">One Plays at a Time</span>
+      </label>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="controls">
+      <div class="input-wrap">
+        <input id="videoInput" type="text" placeholder="Paste YouTube link or 11-char video ID…" />
+      </div>
+      <button class="btn primary" onclick="addVideo()">Add Video</button>
+      <button class="btn danger" onclick="clearAll()">Clear All</button>
     </div>
 
-    <div class="grid" id="grid"></div>
+    <div class="layout-bar">
+      <button class="layout-btn active" data-layout="1" title="1 screen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+      </button>
+      <button class="layout-btn" data-layout="2" title="2×2 grid">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+      </button>
+      <button class="layout-btn" data-layout="3" title="3×3 grid">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/>
+          <rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/>
+          <rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/>
+        </svg>
+      </button>
+      <div style="margin-left:auto; display:flex; align-items:center; gap:6px; color:var(--muted); font-size:0.8rem;">
+        <span id="countLabel">0 / 9 screens</span>
+      </div>
+    </div>
 
-    <script>
-        let players = [];
-        const MAX_PLAYERS = 4;
+    <div id="status"></div>
 
-        // ---- Robust video ID extractor ----
-        function extractVideoId(raw) {
-            if (!raw) return null;
-            // Strip zero-width chars, BOM, whitespace, quotes
-            let url = String(raw)
-                .replace(/[\u200B-\u200D\uFEFF]/g, '')
-                .replace(/^["'\s]+|["'\s]+$/g, '')
-                .trim();
+    <div class="grid layout-1" id="grid"></div>
+  </div>
+</div>
 
-            // Log what we're working with (helps debug on Vercel)
-            console.log('[extract] input:', JSON.stringify(raw), '-> cleaned:', JSON.stringify(url));
+<script>
+  /* ============ CONFIG ============ */
+  const MAX_SLOTS = 9;
+  let currentLayout = 1;          // 1, 2, or 3
+  let activeLayoutSlots = 1;      // how many slots visible
+  const players = [];             // player instances by slot index
+  const videoIds = [];            // video id by slot index
+  const repeatTimers = {};        // fallback timers for auto-repeat
 
-            // 1) Bare 11-char ID
-            if (/^[A-Za-z0-9_-]{11}$/.test(url)) {
-                console.log('[extract] matched bare ID');
-                return url;
-            }
+  /* ============ VIDEO ID EXTRACTION ============ */
+  function extractVideoId(raw) {
+    if (!raw) return null;
+    let url = String(raw)
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/^["'\s]+|["'\s]+$/g, '')
+      .trim();
 
-            // 2) Try URL parsing first (most reliable)
-            try {
-                const withProto = /^https?:\/\//i.test(url) ? url : 'https://' + url;
-                const u = new URL(withProto);
-                const host = u.hostname.replace(/^www\./i, '').toLowerCase();
+    if (/^[A-Za-z0-9_-]{11}$/.test(url)) return url;
 
-                if (host === 'youtu.be') {
-                    const id = u.pathname.split('/').filter(Boolean)[0];
-                    if (id && /^[A-Za-z0-9_-]{11}$/.test(id)) return id;
-                }
-                if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
-                    if (u.pathname === '/watch') {
-                        const v = u.searchParams.get('v');
-                        if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
-                    }
-                    // /embed/ID, /v/ID, /shorts/ID, /live/ID
-                    const m = u.pathname.match(/\/(embed|v|shorts|live)\/([A-Za-z0-9_-]{11})/);
-                    if (m) return m[2];
-                }
-            } catch (e) {
-                console.warn('[extract] URL parse failed:', e.message);
-            }
-
-            // 3) Regex fallback for messy strings
-            const patterns = [
-                /(?:youtube\.com\/watch\?[^#]*?\bv=)([A-Za-z0-9_-]{11})/i,
-                /(?:youtu\.be\/)([A-Za-z0-9_-]{11})/i,
-                /(?:youtube\.com\/(?:embed|v|shorts|live)\/)([A-Za-z0-9_-]{11})/i,
-                /[?&]v=([A-Za-z0-9_-]{11})/i
-            ];
-            for (const p of patterns) {
-                const m = url.match(p);
-                if (m) {
-                    console.log('[extract] matched regex:', p);
-                    return m[1];
-                }
-            }
-            return null;
+    try {
+      const withProto = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+      const u = new URL(withProto);
+      const host = u.hostname.replace(/^www\./i, '').toLowerCase();
+      if (host === 'youtu.be') {
+        const id = u.pathname.split('/').filter(Boolean)[0];
+        if (id && /^[A-Za-z0-9_-]{11}$/.test(id)) return id;
+      }
+      if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
+        if (u.pathname === '/watch') {
+          const v = u.searchParams.get('v');
+          if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
         }
+        const m = u.pathname.match(/\/(embed|v|shorts|live)\/([A-Za-z0-9_-]{11})/);
+        if (m) return m[2];
+      }
+    } catch (e) { /* ignore */ }
 
-        // ---- Status helper ----
-        function setStatus(msg, type) {
-            const el = document.getElementById('status');
-            el.textContent = msg || '';
-            el.className = type || '';
+    const patterns = [
+      /(?:youtube\.com\/watch\?[^#]*?\bv=)([A-Za-z0-9_-]{11})/i,
+      /(?:youtu\.be\/)([A-Za-z0-9_-]{11})/i,
+      /(?:youtube\.com\/(?:embed|v|shorts|live)\/)([A-Za-z0-9_-]{11})/i,
+      /[?&]v=([A-Za-z0-9_-]{11})/i
+    ];
+    for (const p of patterns) {
+      const m = url.match(p);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  /* ============ STATUS ============ */
+  function setStatus(msg, type) {
+    const el = document.getElementById('status');
+    el.textContent = msg || '';
+    el.className = type || '';
+  }
+
+  /* ============ YOUTUBE API ============ */
+  const tag = document.createElement('script');
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+
+  function onYouTubeIframeAPIReady() {
+    renderGrid();
+  }
+
+  /* ============ GRID RENDER ============ */
+  function renderGrid() {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    // Always render MAX_SLOTS but hide the ones not in current layout
+    for (let i = 0; i < MAX_SLOTS; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.id = `slot-${i}`;
+      slot.dataset.index = i;
+      slot.innerHTML = `
+        <div class="placeholder">
+          <div class="num">${String(i + 1).padStart(2, '0')}</div>
+          <div class="hint">EMPTY SLOT</div>
+        </div>
+        <button class="remove" title="Remove video" onclick="removeSlot(${i})">✕</button>
+        <div class="badge">LIVE</div>
+      `;
+      grid.appendChild(slot);
+    }
+    applyLayout(currentLayout);
+    updateCount();
+  }
+
+  function applyLayout(n) {
+    currentLayout = n;
+    // map layout -> visible slot count
+    activeLayoutSlots = n === 1 ? 1 : n === 2 ? 4 : 9;
+
+    const grid = document.getElementById('grid');
+    grid.classList.remove('layout-1', 'layout-2', 'layout-3');
+    grid.classList.add(`layout-${n}`);
+
+    document.querySelectorAll('.layout-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.layout) === n);
+    });
+
+    // Hide extra slots but keep them in DOM (so players keep state)
+    for (let i = 0; i < MAX_SLOTS; i++) {
+      const slot = document.getElementById(`slot-${i}`);
+      if (!slot) continue;
+      if (i < activeLayoutSlots) {
+        slot.style.display = '';
+      } else {
+        slot.style.display = 'none';
+        // Pause hidden players
+        const p = players[i];
+        if (p && p.pauseVideo) { try { p.pauseVideo(); } catch(e){} }
+      }
+    }
+    updateCount();
+  }
+
+  function updateCount() {
+    const count = videoIds.filter(Boolean).length;
+    document.getElementById('countLabel').textContent =
+      `${count} / ${activeLayoutSlots} screens`;
+  }
+
+  /* ============ ADD / REMOVE ============ */
+  function addVideo() {
+    const input = document.getElementById('videoInput');
+    const raw = input.value;
+    if (!raw || !raw.trim()) {
+      setStatus('Please paste a YouTube link first.', 'error');
+      return;
+    }
+
+    const id = extractVideoId(raw);
+    if (!id) {
+      setStatus('Could not extract video ID from: ' + JSON.stringify(raw.trim()), 'error');
+      return;
+    }
+
+    // Find first empty visible slot
+    let target = -1;
+    for (let i = 0; i < activeLayoutSlots; i++) {
+      if (!videoIds[i]) { target = i; break; }
+    }
+    if (target === -1) {
+      setStatus('All visible slots are full. Change layout or remove one.', 'error');
+      return;
+    }
+
+    videoIds[target] = id;
+    createPlayer(target, id);
+    setStatus('Added: ' + id, 'success');
+    input.value = '';
+    updateCount();
+  }
+
+  function removeSlot(i) {
+    // Destroy player
+    if (players[i]) {
+      try { players[i].destroy(); } catch (e) {}
+      players[i] = null;
+    }
+    if (repeatTimers[i]) { clearInterval(repeatTimers[i]); delete repeatTimers[i]; }
+    videoIds[i] = null;
+
+    const slot = document.getElementById(`slot-${i}`);
+    slot.classList.remove('has-video');
+    slot.innerHTML = `
+      <div class="placeholder">
+        <div class="num">${String(i + 1).padStart(2, '0')}</div>
+        <div class="hint">EMPTY SLOT</div>
+      </div>
+      <button class="remove" title="Remove video" onclick="removeSlot(${i})">✕</button>
+      <div class="badge">LIVE</div>
+    `;
+    updateCount();
+    setStatus('Removed slot ' + (i + 1), '');
+  }
+
+  function clearAll() {
+    for (let i = 0; i < MAX_SLOTS; i++) {
+      if (players[i]) { try { players[i].destroy(); } catch (e) {} players[i] = null; }
+      if (repeatTimers[i]) { clearInterval(repeatTimers[i]); delete repeatTimers[i]; }
+      videoIds[i] = null;
+    }
+    renderGrid();
+    setStatus('All screens cleared.', '');
+  }
+
+  /* ============ PLAYER CREATION ============ */
+  function createPlayer(slotIndex, videoId) {
+    const slot = document.getElementById(`slot-${slotIndex}`);
+    slot.classList.add('has-video');
+
+    // Keep placeholder's remove button & badge, put player inside
+    slot.innerHTML = `
+      <div id="player-${slotIndex}"></div>
+      <button class="remove" title="Remove video" onclick="removeSlot(${slotIndex})">✕</button>
+      <div class="badge">LIVE</div>
+    `;
+
+    if (players[slotIndex]) {
+      try { players[slotIndex].destroy(); } catch (e) {}
+    }
+
+    const autoRepeat = document.getElementById('loopAll').checked;
+
+    players[slotIndex] = new YT.Player(`player-${slotIndex}`, {
+      width: '100%',
+      height: '100%',
+      videoId: videoId,
+      playerVars: {
+        playsinline: 1,
+        rel: 0,
+        modestbranding: 1,
+        loop: autoRepeat ? 1 : 0,
+        playlist: videoId // required for loop=1 to actually loop
+      },
+      events: {
+        onReady: (e) => {
+          if (autoRepeat) startRepeatFallback(slotIndex, videoId);
+        },
+        onStateChange: (e) => handleStateChange(slotIndex, e),
+        onError: (e) => {
+          console.error('[player error]', e.data, videoId);
+          if ([101, 150].includes(e.data)) {
+            setStatus(`Video ${videoId} blocks embedding (owner disabled it).`, 'error');
+          } else if (e.data === 2) {
+            setStatus(`Invalid video ID: ${videoId}`, 'error');
+          } else {
+            setStatus(`Player error ${e.data} on slot ${slotIndex + 1}`, 'error');
+          }
         }
+      }
+    });
+  }
 
-        // ---- YouTube API ----
-        const tag = document.createElement('script');
-        tag.src = "https://www.youtube.com/iframe_api";
-        document.head.appendChild(tag);
-
-        function onYouTubeIframeAPIReady() {
-            console.log('[api] YouTube IFrame API ready');
-            renderGrid();
+  /* ============ STATE / REPEAT LOGIC ============ */
+  function handleStateChange(slotIndex, event) {
+    // Exclusive audio: when one plays, pause others (if enabled)
+    if (event.data === YT.PlayerState.PLAYING) {
+      if (document.getElementById('exclusive').checked) {
+        for (let i = 0; i < MAX_SLOTS; i++) {
+          if (i !== slotIndex && players[i] && players[i].pauseVideo) {
+            try { players[i].pauseVideo(); } catch (e) {}
+          }
         }
+      }
+    }
 
-        function renderGrid() {
-            const grid = document.getElementById('grid');
-            if (grid.children.length > 0) return;
-            for (let i = 0; i < MAX_PLAYERS; i++) {
-                const w = document.createElement('div');
-                w.className = 'player-wrapper';
-                w.id = `slot-${i}`;
-                w.innerHTML = `<div class="placeholder">Slot ${i + 1} (Empty)</div>`;
-                grid.appendChild(w);
-            }
+    // Auto-repeat fallback (in case loop param doesn't work on some embeds)
+    if (event.data === YT.PlayerState.ENDED) {
+      if (document.getElementById('loopAll').checked) {
+        try { event.target.seekTo(0); event.target.playVideo(); } catch (e) {}
+      }
+    }
+  }
+
+  // Fallback timer: some Shorts / live embeds ignore loop param
+  function startRepeatFallback(slotIndex, videoId) {
+    if (repeatTimers[slotIndex]) clearInterval(repeatTimers[slotIndex]);
+    repeatTimers[slotIndex] = setInterval(() => {
+      const p = players[slotIndex];
+      if (!p || !p.getPlayerState) return;
+      const st = p.getPlayerState();
+      // 0 = ENDED
+      if (st === 0 && document.getElementById('loopAll').checked) {
+        try { p.seekTo(0); p.playVideo(); } catch (e) {}
+      }
+    }, 1500);
+  }
+
+  /* ============ TOGGLE HANDLERS ============ */
+  document.getElementById('loopAll').addEventListener('change', function() {
+    document.getElementById('loopAllSwitch').classList.toggle('active', this.checked);
+    // Recreate players to apply loop param (YouTube requires it at init)
+    for (let i = 0; i < MAX_SLOTS; i++) {
+      if (videoIds[i]) {
+        const id = videoIds[i];
+        if (players[i]) { try { players[i].destroy(); } catch(e){} }
+        createPlayer(i, id);
+      }
+    }
+    setStatus(this.checked ? 'Auto-Repeat enabled for all videos.' : 'Auto-Repeat disabled.', 'success');
+  });
+
+  document.getElementById('exclusive').addEventListener('change', function() {
+    document.getElementById('exclusiveSwitch').classList.toggle('active', this.checked);
+  });
+
+  // Initialize switch visual state
+  document.getElementById('loopAllSwitch').classList.toggle('active',
+    document.getElementById('loopAll').checked);
+  document.getElementById('exclusiveSwitch').classList.add('active');
+
+  /* ============ LAYOUT BUTTONS ============ */
+  document.querySelectorAll('.layout-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const n = Number(btn.dataset.layout);
+      // If shrinking layout, warn about hidden players
+      if (n < currentLayout) {
+        const hiddenPlaying = [];
+        for (let i = activeLayoutSlots; i < (n === 1 ? 1 : n === 2 ? 4 : 9); i++) {
+          // no-op, handled below
         }
+      }
+      applyLayout(n);
+    });
+  });
 
-        function addVideo() {
-            const input = document.getElementById('videoInput');
-            const raw = input.value;
-            if (!raw || !raw.trim()) {
-                setStatus('Please paste a YouTube link first.', 'error');
-                return;
-            }
-
-            const videoId = extractVideoId(raw);
-            if (!videoId) {
-                setStatus('Could not extract video ID. Tried: ' + JSON.stringify(raw.trim()), 'error');
-                return;
-            }
-
-            // Find first empty slot
-            let target = -1;
-            for (let i = 0; i < MAX_PLAYERS; i++) {
-                const slot = document.getElementById(`slot-${i}`);
-                if (slot && slot.querySelector('.placeholder')) { target = i; break; }
-            }
-            if (target === -1) {
-                setStatus('All slots are full. Clear one first.', 'error');
-                return;
-            }
-
-            createPlayer(target, videoId);
-            setStatus('Added video: ' + videoId, 'success');
-            input.value = '';
-        }
-
-        function createPlayer(slotIndex, videoId) {
-            const slot = document.getElementById(`slot-${slotIndex}`);
-            slot.innerHTML = `<div id="player-${slotIndex}"></div>`;
-            const container = document.getElementById(`player-${slotIndex}`);
-
-            if (players[slotIndex]) {
-                try { players[slotIndex].destroy(); } catch (e) {}
-            }
-
-            players[slotIndex] = new YT.Player(container, {
-                height: '100%',
-                width: '100%',
-                videoId: videoId,
-                playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
-                events: {
-                    onStateChange: onPlayerStateChange,
-                    onError: (e) => {
-                        console.error('[player error]', e.data, 'for video', videoId);
-                        setStatus('YouTube player error code ' + e.data + ' (video may block embedding).', 'error');
-                    }
-                }
-            });
-        }
-
-        function onPlayerStateChange(event) {
-            if (event.data === YT.PlayerState.PLAYING) {
-                players.forEach((p) => {
-                    if (p && p !== event.target) {
-                        try { p.pauseVideo(); } catch (e) {}
-                    }
-                });
-            }
-        }
-
-        function clearAll() {
-            players.forEach((p, i) => {
-                if (p) { try { p.destroy(); } catch (e) {} players[i] = null; }
-                const slot = document.getElementById(`slot-${i}`);
-                if (slot) slot.innerHTML = `<div class="placeholder">Slot ${i + 1} (Empty)</div>`;
-            });
-            setStatus('');
-        }
-    </script>
+  /* ============ ENTER KEY ============ */
+  document.getElementById('videoInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addVideo();
+  });
+</script>
 </body>
 </html>
